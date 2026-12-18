@@ -1,0 +1,42 @@
+
+name: LAM ZALO MANAGER - Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Extract Android source
+        run: |
+          mkdir -p source
+          unzip -q Lam_Zalo_File_Manager_Android_Source_V1.0.zip -d source
+
+      - name: Build APK
+        run: |
+          cd source/lamandroid
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LAM-ZALO-MANAGER-APK
+          path: source/lamandroid/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
